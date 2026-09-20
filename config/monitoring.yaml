@@ -1,0 +1,15 @@
+# Monitor cadences, materiality weights and routing (spec §14). Transcribed verbatim from §20.3.
+# Consumed starting M7 (monitoring and signals); validated from M0 onward.
+cadence_hours:
+  feed:      {A: 6,  B: 24,  C: 168}
+  page_diff: {A: 24, B: 168, C: 720}
+  search:    {A: 24, B: 168, C: 720}
+  staleness: {all: 168}
+  internal:  {all: 1}
+entity_priority: {A: 1.0, B: 0.6, C: 0.3}
+change_magnitude: {NEW: 0.8, NEW_EVIDENCE: 0.2, CONTRADICTION: 1.0, CHANGED_VALUE: {min: 0.8, max: 1.0}}
+routing: {alert_min: 0.50, digest_min: 0.20}
+alerts_per_user_per_day: 10
+dedupe_window_hours: 48
+signal_default_expiry_days: 60
+daily_caps: {fetches: 5000, cost_usd: 60}

@@ -1,0 +1,50 @@
+# Predicate registry starter set (spec §8.2). Transcribed verbatim. Synced to the `predicates`
+# table at startup starting M1 (ledger core); validated from M0 onward. New predicates are
+# PROPOSED by the extractor (NEW_PREDICATE) and only become active after a SCHEMA_CHANGE
+# approval — this file is never edited by a model.
+predicates:
+  # structure
+  parent_of:               {s: [ORGANISATION], o: [ORGANISATION], tv: true, ttl: 365, mat: 0.8}
+  owns_stake_in:            {s: [ORGANISATION, PERSON], o: [ORGANISATION], value: {pct: number, as_of: date}, tv: true, ttl: 365, mat: 0.9}
+  has_director:             {s: [ORGANISATION], o: [PERSON], tv: true, ttl: 365, mat: 0.6, personal: true}
+  has_ceo:                  {s: [ORGANISATION], o: [PERSON], tv: true, ttl: 180, mat: 0.8, personal: true}
+  has_executive:            {s: [ORGANISATION], o: [PERSON], value: {role: string}, tv: true, ttl: 180, mat: 0.6, personal: true}
+  previously_employed_by:   {s: [PERSON], o: [ORGANISATION], value: {role: string, from: date, to: date}, tv: false, mat: 0.3, personal: true}
+  regulated_by:             {s: [ORGANISATION, ASSET], o: [ORGANISATION], tv: true, ttl: 730, mat: 0.4}
+  listed_on:                {s: [ORGANISATION], o: [ORGANISATION], tv: true, ttl: 365, mat: 0.5}
+  located_in:                {s: [ORGANISATION, ASSET, PERSON], o: [JURISDICTION], tv: true, ttl: 730, mat: 0.2}
+  # financial
+  reported_revenue:         {s: [ORGANISATION], value: {amount: number, currency: string, period: string}, tv: true, ttl: 400, mat: 0.8, tol: 0.0}
+  reported_total_assets:    {s: [ORGANISATION], value: {amount: number, currency: string, as_of: date}, tv: true, ttl: 400, mat: 0.7, tol: 0.0}
+  reported_net_income:      {s: [ORGANISATION], value: {amount: number, currency: string, period: string}, tv: true, ttl: 400, mat: 0.7}
+  has_auditor:               {s: [ORGANISATION], o: [ORGANISATION], tv: true, ttl: 400, mat: 0.7}
+  has_audit_opinion:        {s: [ORGANISATION], value: {opinion: string, period: string}, tv: true, ttl: 400, mat: 0.9}
+  financed_by:               {s: [ORGANISATION, ASSET, TRANSACTION], o: [ORGANISATION], value: {instrument: string, amount: number, currency: string}, tv: true, ttl: 365, mat: 0.8}
+  has_debt_instrument:       {s: [ORGANISATION], o: [INSTRUMENT], tv: true, ttl: 365, mat: 0.7}
+  instrument_matures_on:    {s: [INSTRUMENT], value: {date: date}, tv: false, mat: 0.8}
+  # commercial
+  customer_of:               {s: [ORGANISATION], o: [ORGANISATION], tv: true, ttl: 365, mat: 0.5}
+  supplies:                   {s: [ORGANISATION], o: [ORGANISATION], value: {product: string}, tv: true, ttl: 365, mat: 0.5}
+  offtake_agreement_with:    {s: [ORGANISATION, ASSET], o: [ORGANISATION], value: {commodity: string, volume: number, unit: string}, tv: true, ttl: 365, mat: 0.9, indep: true}
+  competitor_of:              {s: [ORGANISATION], o: [ORGANISATION], tv: true, ttl: 730, mat: 0.2}
+  invested_in:                {s: [ORGANISATION, PERSON], o: [ORGANISATION], value: {ticket: number, currency: string, date: date}, tv: false, mat: 0.5}
+  partnered_with:             {s: [ORGANISATION], o: [ORGANISATION], tv: true, ttl: 365, mat: 0.5}
+  # assets: energy, shipping, telecom, real estate
+  holds_licence:               {s: [ORGANISATION], o: [ASSET], value: {licence_type: string}, tv: true, ttl: 365, mat: 0.9}
+  licence_awarded_on:         {s: [ASSET], value: {date: date, round: string}, tv: false, mat: 0.8}
+  work_programme_obligation:  {s: [ASSET], value: {description: string, deadline: date, capex: number, currency: string}, tv: true, ttl: 365, mat: 0.8}
+  reserves_estimate:          {s: [ASSET], value: {volume: number, unit: string, category: string, basis: string, as_of: date}, tv: true, ttl: 365, mat: 0.9, indep: true}
+  production_rate:            {s: [ASSET], value: {rate: number, unit: string, as_of: date}, tv: true, ttl: 90, mat: 0.8, indep: true}
+  plant_capacity:              {s: [ASSET], value: {capacity: number, unit: string, status: string}, tv: true, ttl: 180, mat: 0.8, indep: true}
+  contracted_shipyard:         {s: [ORGANISATION, TRANSACTION], o: [ORGANISATION], tv: true, ttl: 180, mat: 0.9}
+  vessel_owned_by:             {s: [ASSET], o: [ORGANISATION], tv: true, ttl: 180, mat: 0.7}
+  vessel_spec:                  {s: [ASSET], value: {type: string, dwt: number, build_year: number}, tv: false, mat: 0.4}
+  spectrum_holding:            {s: [ORGANISATION], value: {band: string, mhz: number, expiry: date}, tv: true, ttl: 365, mat: 0.9}
+  subscriber_count:            {s: [ORGANISATION], value: {count: number, as_of: date}, tv: true, ttl: 120, mat: 0.7}
+  property_transaction_status: {s: [ASSET], value: {status: string, counterparty: string}, tv: true, ttl: 60, mat: 0.8}
+  # events and internal
+  event_occurred:               {s: [ORGANISATION, PERSON, ASSET, TRANSACTION], value: {type: string, date: date, summary: string}, tv: false, mat: 0.6}
+  participated_in:             {s: [ORGANISATION, PERSON], o: [TRANSACTION], value: {role: string}, tv: false, mat: 0.5}
+  communicated_with:            {s: [ORGANISATION, PERSON], o: [ORGANISATION, PERSON], value: {date: date, channel: string, direction: string}, tv: false, internal_verifiable: true, mat: 0.6, personal: true}
+  # analysis outputs
+  risk_flag:                     {s: [ANY], value: {category: string, severity: string}, class: ANALYSIS, mat: 0.7}

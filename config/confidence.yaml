@@ -1,0 +1,16 @@
+# Weights and thresholds for ledger/confidence.py (spec §11). Transcribed verbatim from §20.2.
+# Not yet consumed by application code in M0 — the confidence engine is built in M1. Present
+# here so the config loader has a real schema to validate against from the start (config over
+# code, per CLAUDE.md).
+directness: {ENTAILED: 1.0, PARTIAL: 0.6}
+support_cap: 0.99
+contradiction_penalty: 0.85
+verified:
+  band_a_min_s: 0.75
+  bands_bc_min_clusters: 2
+  bands_bc_min_support: 0.85
+caps: {bands_de_only: 0.40, principal_report: 0.50}
+bands: {HIGH: 0.85, MEDIUM: 0.60, LOW: 0.30}
+analysis: {assumption_decay: 0.90}
+conflict_open_if_contra_cluster_s_at_least: 0.30
+freshness: {fresh_below_ttl_fraction: 0.5}

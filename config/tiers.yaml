@@ -1,0 +1,22 @@
+# Source-tier weights (spec §10.2). Values transcribed verbatim from the §10.2 table.
+# Consumed by ledger/confidence.py starting M1; validated from M0 onward.
+tiers:
+  T1:  {label: "Primary regulatory filings",              band: A, weight: 0.95}
+  T2:  {label: "Government sources",                       band: A, weight: 0.92}
+  T3:  {label: "Company filings (filed with a registry or regulator)", band: A, weight: 0.90}
+  T4:  {label: "Company websites",                         band: B, weight: 0.70}
+  T5:  {label: "Exchange disclosures",                     band: A, weight: 0.92}
+  T6:  {label: "Official investor-relations materials",    band: B, weight: 0.75}
+  T7:  {label: "Regulatory databases",                     band: A, weight: 0.90}
+  T8:  {label: "Court / public legal records (where legally accessible)", band: A, weight: 0.88}
+  T9:  {label: "Official transaction announcements",       band: B, weight: 0.80}
+  T10: {label: "Reputable financial databases",            band: C, weight: 0.72}
+  T11: {label: "Established financial press",              band: C, weight: 0.68}
+  T12: {label: "Reputable industry publications",          band: C, weight: 0.60}
+  T13: {label: "Professional databases",                   band: C, weight: 0.65}
+  T14: {label: "Secondary media",                          band: D, weight: 0.42}
+  T15: {label: "Social media",                             band: E, weight: 0.22}
+  T16: {label: "Search-engine snippets",                   band: E, weight: 0.12}
+  T17: {label: "Unverified sources",                       band: E, weight: 0.08}
+  INT_RECORD:    {label: "Internal records (only for internal_verifiable predicates)", band: A, weight: 0.95}
+  INT_STATEMENT: {label: "What a counterparty said in an internal record",             band: B, weight: 0.55}

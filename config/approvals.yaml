@@ -1,0 +1,48 @@
+# Approval matrix (spec §17.1), transcribed from the §17.1 table.
+# Consumed by approvals/matrix.py starting M1 (approvals table exists) / used in earnest from
+# M4 onward once agents can call request_approval; validated from M0 onward.
+approvals:
+  RESEARCH_BUDGET:
+    trigger: "Run above default budget or hard-cap exception"
+    who_may_approve: ["OWNER", "ANALYST_UP_TO_2X_DEFAULT"]
+    expiry_days: 3
+  EXPANSION:
+    trigger: "Any trigger in recursion.yaml requires_approval, or a new ecosystem/regulator"
+    who_may_approve: ["OWNER", "ANALYST_FOR_NON_PERSON_NON_CREDENTIALED"]
+    expiry_days: 7
+  PERSON_PROFILE:
+    trigger: "Profile of a person with is_public_role = false, or any expansion into private individuals"
+    who_may_approve: ["OWNER"]
+    expiry_days: 7
+  CONNECTOR_USE:
+    trigger: "First use of a credentialed or internal connector in a workspace; scope change"
+    who_may_approve: ["OWNER"]
+    expiry_days: 7
+  CLAIM_PROMOTION:
+    trigger: "Signal -> claim; NEEDS_HUMAN_CONFIRMATION claims confirmed as fact"
+    who_may_approve: ["OWNER", "ANALYST_NOT_FOR_SIGNALS"]
+    expiry_days: null
+  CONFLICT_RESOLUTION:
+    trigger: "Any conflict decision"
+    who_may_approve: ["OWNER", "ANALYST"]
+    expiry_days: null
+  SCHEMA_CHANGE:
+    trigger: "New predicate, entity type, ecosystem, detector, or threshold change"
+    who_may_approve: ["OWNER"]
+    expiry_days: 14
+  EXPORT:
+    trigger: "Any output leaving SCOUT (download, copy-out, share)"
+    who_may_approve: ["OWNER"]
+    expiry_days: 3
+  DRAFT_APPROVAL:
+    trigger: "Approving text of a drafted message stored in SCOUT"
+    who_may_approve: ["OWNER"]
+    expiry_days: 7
+  DATA_CLASS_CHANGE:
+    trigger: "Lowering the classification of any object"
+    who_may_approve: ["OWNER"]
+    expiry_days: 3
+  REDACTION:
+    trigger: "Redacting content for data-subject or legal reasons"
+    who_may_approve: ["OWNER"]
+    expiry_days: null

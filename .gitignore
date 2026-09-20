@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.uv/
+uv.lock.bak
+
+.env
+*.env.local
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+htmlcov/
+.coverage
+.coverage.*
+
+.DS_Store
+*.swp
+
+# object store / snapshot data (content-addressed local storage, dev only)
+var/object_store/

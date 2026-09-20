@@ -1,0 +1,22 @@
+# Model IDs MUST be checked against current Anthropic documentation at build time.
+# Source: SCOUT_SPEC.md §20.1 (transcribed verbatim; do not hand-edit without updating the spec).
+roles:
+  planner:        {model: claude-sonnet-5,           max_tokens: 4000, temperature: 0.2}
+  researcher:     {model: claude-sonnet-5,           max_tokens: 3000, temperature: 0.2}
+  extractor:      {model: claude-haiku-4-5-20251001, max_tokens: 2500, temperature: 0.0}
+  verifier:       {model: claude-sonnet-5,           max_tokens: 1500, temperature: 0.0}   # MUST differ from extractor
+  analyst:        {model: claude-sonnet-5,           max_tokens: 6000, temperature: 0.3}
+  writer:         {model: claude-sonnet-5,           max_tokens: 8000, temperature: 0.2}
+  auditor:        {model: claude-sonnet-5,           max_tokens: 3000, temperature: 0.0}
+  synthesis_hard: {model: claude-opus-5,             max_tokens: 8000, temperature: 0.2}   # optional escalation for complex briefs
+
+# Startup guard (spec §18.3): no model call may be made on CONFIDENTIAL data until an OWNER
+# records here that the provider's data-retention, training and cross-border terms have been
+# reviewed. Working default per spec §26 item 2: confirmed = false.
+llm_data_policy: {confirmed: false, reviewed_by: null, reviewed_at: null, notes: ""}
+
+# TODO(confirm): embeddings model choice (spec §3.1, §26 item 3). Working default: local model,
+# so source text is never sent externally for embedding.
+embeddings: {provider: local, model: "TODO(confirm)", dim: 1024}
+
+pricing: {file: config/pricing.yaml}   # per-model token prices for cost tracking; populated in M4

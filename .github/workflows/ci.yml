@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: scout
+          POSTGRES_PASSWORD: scout_ci_password
+          POSTGRES_DB: scout
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U scout -d scout"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://scout:scout_ci_password@localhost:5432/scout
+      DATABASE_URL_APP: postgresql+psycopg://scout_app:scout_ci_app_password@localhost:5432/scout
+      SCOUT_APP_DB_PASSWORD: scout_ci_app_password
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Generate a throwaway crypto key for this run
+        run: |
+          key=$(uv run python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())")
+          echo "SCOUT_CRYPTO_KEY=$key" >> "$GITHUB_ENV"
+
+      - name: Lint (ruff)
+        run: uv run ruff check .
+
+      # CLAUDE.md: "mypy --strict on src/scout/ledger" is the gate. The rest of src/scout is
+      # type-checked too (non-strict), so regressions are caught before they spread, but a
+      # failure outside ledger/ never blocks the build the way a ledger/ failure does.
+      - name: Type-check the ledger (mypy --strict)
+        run: uv run mypy src/scout/ledger
+
+      - name: Type-check the rest of the source tree
+        run: uv run mypy src/scout
+        continue-on-error: true
+
+      - name: Run migrations
+        run: uv run alembic upgrade head
+
+      - name: Run the full test suite
+        run: uv run pytest -q
+
+      - name: scout verify-ledger
+        run: uv run scout verify-ledger
+
+      - name: Dependency scan (pip-audit)
+        run: uv run pip-audit
+
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

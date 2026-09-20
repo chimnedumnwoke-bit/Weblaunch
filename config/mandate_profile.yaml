@@ -1,0 +1,8 @@
+# Bannerman's mandate profile, used by opportunity scoring (mandate_fit, spec §13.3).
+# Transcribed verbatim from §20.4. TODO(confirm) items are left as markers per CLAUDE.md
+# rule 4 — do not guess ticket-size bands or exclusions; principals must supply them.
+business_lines: [COMMODITIES_TRADE, PRIVATE_MARKETS_CAPITAL_ADVISORY, WEALTH_ASSET_MANAGEMENT]
+sectors: [energy_gas, energy_oil, shipping, agriculture, agro_processing, fmcg_distribution, real_estate, telecom]
+geographies: {primary: [NG], secondary: [West_Africa, Africa]}
+indicative_size_bands_usd: "TODO(confirm)"      # principals to supply; never guessed
+excluded: "TODO(confirm)"

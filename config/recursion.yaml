@@ -1,0 +1,46 @@
+# Research-recursion budgets, priority weights and approval triggers (spec §12).
+# Transcribed verbatim from §12.3. Consumed starting M4 (agent runtime and research);
+# validated from M0 onward.
+defaults:
+  max_depth: 3            # from seed entities
+  hard_max_depth: 5       # cannot be exceeded even with approval
+  max_tool_calls: 400
+  max_entities: 150
+  max_cost_usd: 15.0
+  max_wall_minutes: 45
+  max_task_calls: 20
+  stop_if_new_relevant_claims_in_last_30_calls_below: 2
+thresholds: {enqueue: 0.35, auto_run: 0.55}
+weights: {link_strength: 0.30, deal_relevance: 0.30, novelty: 0.15, gap_fill: 0.15, cost: -0.10}
+edge_type_weights:
+  parent_of: 0.9
+  owns_stake_in: 0.9        # only stakes >= 5% auto-expand; smaller need explicit approval
+  holds_licence: 0.9
+  offtake_agreement_with: 0.9
+  financed_by: 0.8
+  has_ceo: 0.8
+  customer_of: 0.6
+  supplies: 0.6
+  partnered_with: 0.6
+  has_director: 0.6
+  previously_employed_by: 0.5
+  invested_in: 0.5
+  event_occurred: 0.5
+  competitor_of: 0.4
+  regulated_by: 0.4
+fanout_caps_per_entity:
+  has_director: 12
+  owns_stake_in: 10          # top holders by percentage, plus any >= 5%
+  invested_in: 25            # portfolio filtered by sector/region match to workspace
+  competitor_of: 8
+  customer_of: 10
+  supplies: 10
+  previously_employed_by: 5
+requires_approval:
+  - target_is_private_individual            # PERSON with is_public_role = false
+  - depth_exceeds_max_depth
+  - origin_claim_status: [UNVERIFIED, PRINCIPAL_REPORT]   # and depth >= 2
+  - adds_credentialed_connector
+  - adds_manual_task_count_over: 5
+  - data_class_restricted
+relevance_map: {direct: 1.0, adjacent: 0.6, background: 0.25}

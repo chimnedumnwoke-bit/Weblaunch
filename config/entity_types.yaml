@@ -1,0 +1,25 @@
+# Entity types and subtypes (spec §7.1), transcribed from the §7.1 table.
+# Consumed by entities/resolver.py and the required-predicate matrix (§6.1) starting M1;
+# validated from M0 onward.
+entity_types:
+  ORGANISATION:
+    subtypes: [company, listed_company, fund, government_body, regulator, spv, association]
+    notes: "Includes Bannerman itself (is_internal = true)."
+  PERSON:
+    subtypes: [executive, director, shareholder_individual, official, contact]
+    notes: "Professional information only (I13). Flag is_public_role."
+  ASSET:
+    subtypes: [licence_block, field, plant, plantation, property, vessel, spectrum_block, tower_portfolio, pipeline, data_centre]
+    notes: "Licence/block names are aliases to be reconciled, not merged on name alone."
+  INSTRUMENT:
+    subtypes: [facility, bond, equity_issue, prepayment]
+    notes: "Financing instruments."
+  TRANSACTION:
+    subtypes: [acquisition, financing, offtake, charter, shipbuilding_contract, licence_award]
+    notes: "Event-like entities that other entities take part in."
+  JURISDICTION:
+    subtypes: [country, state, region]
+    notes: ""
+  INDUSTRY:
+    subtypes: [sector, sub_sector]
+    notes: ""
