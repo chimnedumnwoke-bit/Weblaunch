@@ -10,7 +10,10 @@ from sqlalchemy import engine_from_config, pool
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from scout.db import models  # noqa: E402,F401  (import registers tables on Base.metadata)
+from scout.db import (
+    ledger_models,  # noqa: E402,F401  (import registers tables on Base.metadata)
+    models,  # noqa: E402,F401  (import registers tables on Base.metadata)
+)
 from scout.db.base import Base  # noqa: E402
 
 config = context.config

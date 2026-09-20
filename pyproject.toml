@@ -64,6 +64,12 @@ ignore = ["S101", "B008"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "S105", "S106", "S107"]
+# Raw SQL transcribed verbatim from SCOUT_SPEC.md §19; wrapping mid-clause would only hurt
+# diffability against the spec, not help readability.
+"migrations/versions/*.py" = ["E501"]
+# One mapped_column(...) declaration per spec §19 column; wrapping each of ~40 of them buys
+# nothing over reading the column list straight down.
+"src/scout/db/ledger_models.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"

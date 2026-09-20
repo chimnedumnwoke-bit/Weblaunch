@@ -13,12 +13,16 @@ import uuid
 
 import pyotp
 import typer
+from sqlalchemy import select
 
 from scout.config import ConfigError, load_config
 from scout.db import audit_service
 from scout.db import base as db_base
+from scout.db.ledger_models import Claim
 from scout.db.models import User
 from scout.ledger.audit import verify_chain
+from scout.ledger.seed import seed_internal_entities
+from scout.ledger.service import compute_claim_confidence
 from scout.security.auth import generate_totp_secret, hash_password
 from scout.security.crypto import CryptoConfigError, encrypt, load_key_from_env
 
@@ -86,6 +90,8 @@ def init(
             object_id=str(user_id),
             data={"role": "OWNER", "via": "scout init"},
         )
+        # Spec §8.4: "Bannerman, its principals and its consultant are is_internal entities."
+        seed_internal_entities(session)
 
     uri = pyotp.TOTP(secret).provisioning_uri(name=email, issuer_name="Bannerman SCOUT")
     typer.echo(f"Created OWNER user {email} ({user_id}).")
@@ -100,10 +106,15 @@ def init(
 def verify_ledger() -> None:
     """Recompute confidence, check invariants, and verify the audit hash chain (spec §18.7).
 
-    M0 scope: the audit hash chain only (ADV-15). Invariant checks (I1-I14) and the confidence
-    recompute land with the ledger and confidence engine in M1 — this command already exists
-    and stays stable so M1 only has to fill in the body (CLAUDE.md: "create them in M0; keep
-    them working").
+    Spec §11.6: "scout verify-ledger recomputes all claims and fails if any stored value
+    differs from the recomputed value." Recompute is read-only — it calls
+    :func:`scout.ledger.service.compute_claim_confidence`, the non-mutating half of the
+    engine, so verification never writes a row (no status flip, no audit entry, no spurious
+    ``claim_confidence_log`` row) itself.
+
+    Invariant checks (I1-I14) beyond the recompute-vs-stored comparison are enforced by DB
+    triggers and RLS at write time (see migrations/versions/0003_ledger_core.py and
+    tests/integration/test_invariants.py) rather than re-walked here.
     """
     typer.echo("Verifying audit_log hash chain (spec §18.7)...")
     with db_base.service_session() as session:
@@ -118,12 +129,44 @@ def verify_ledger() -> None:
             f"  FAILED: {len(result.tampered_ids)} tampered row(s): {result.tampered_ids}"
         )
 
-    typer.echo(
-        "Ledger invariants (I1-I14) and confidence recompute: not applicable in M0 "
-        "(no claims table yet — arrives in M1)."
-    )
+    typer.echo("Recomputing confidence for every claim (spec §11.6)...")
+    mismatches: list[str] = []
+    with db_base.service_session() as session:
+        claim_ids = session.execute(select(Claim.id)).scalars().all()
+        for claim_id in claim_ids:
+            claim = session.execute(select(Claim).where(Claim.id == claim_id)).scalar_one()
+            recomputed = compute_claim_confidence(session, claim_id)
 
-    if not result.ok:
+            stored_confidence = (
+                round(float(claim.confidence), 3) if claim.confidence is not None else None
+            )
+            recomputed_confidence = (
+                round(recomputed.confidence, 3) if recomputed.confidence is not None else None
+            )
+            if (
+                claim.status != recomputed.status.value
+                or stored_confidence != recomputed_confidence
+                or claim.input_status != recomputed.input_status
+            ):
+                mismatches.append(
+                    f"{claim_id}: stored(status={claim.status}, "
+                    f"confidence={stored_confidence}, input_status={claim.input_status}) != "
+                    f"recomputed(status={recomputed.status.value}, "
+                    f"confidence={recomputed_confidence}, "
+                    f"input_status={recomputed.input_status})"
+                )
+        # Read-only pass: compute_claim_confidence never mutates the session, so there is
+        # nothing for service_session()'s implicit commit-on-exit to persist here.
+
+    typer.echo(f"  {len(claim_ids)} claim(s) checked.")
+    if mismatches:
+        typer.echo(f"  FAILED: {len(mismatches)} claim(s) with stale stored confidence:")
+        for line in mismatches:
+            typer.echo(f"    {line}")
+    else:
+        typer.echo("  OK: every claim's stored confidence matches the recomputed value.")
+
+    if not result.ok or mismatches:
         raise typer.Exit(code=1)
 
 

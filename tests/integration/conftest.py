@@ -68,12 +68,20 @@ def superuser_session(superuser_engine: Engine) -> Iterator[Session]:
 
 @pytest.fixture(autouse=True)
 def _clean_tables(superuser_session: Session) -> Iterator[None]:
-    """Each test starts from an empty audit_log/workspaces/users (TRUNCATE is a statement-level
-    operation, not caught by the row-level append-only triggers, so this is the superuser doing
-    housekeeping outside the append-only guarantee, not a demonstration that it can be bypassed).
+    """Each test starts from an empty ledger (TRUNCATE is a statement-level operation, not
+    caught by the row-level append-only triggers, so this is the superuser doing housekeeping
+    outside the append-only guarantee, not a demonstration that it can be bypassed).
+
+    Only "root" tables are listed explicitly; CASCADE clears everything that references them
+    (claims/evidence/gaps/etc. via `entities`/`sources`/`predicates`; signals/hypotheses/
+    outputs/notes/research_runs/opportunities/etc. via `workspaces`).
     """
     superuser_session.execute(
-        text("TRUNCATE audit_log, workspace_members, workspaces, users RESTART IDENTITY CASCADE")
+        text(
+            "TRUNCATE audit_log, workspace_members, workspaces, users, sessions, "
+            "pending_logins, entities, predicates, sources, source_clusters, conflicts, "
+            "connectors, jobs RESTART IDENTITY CASCADE"
+        )
     )
     superuser_session.commit()
     yield
